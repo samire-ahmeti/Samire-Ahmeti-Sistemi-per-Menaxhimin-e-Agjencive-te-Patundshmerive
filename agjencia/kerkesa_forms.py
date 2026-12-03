@@ -7,7 +7,7 @@ from .models import Kerkesa, Klienti, Prona
 class KerkesaForm(forms.ModelForm):
     class Meta:
         model = Kerkesa
-        fields = ["klienti", "prona"]
+        fields = ['klienti', 'prona', 'email', 'mesazhi']
 
         labels = {
             "klienti": "Zgjidh klientin",

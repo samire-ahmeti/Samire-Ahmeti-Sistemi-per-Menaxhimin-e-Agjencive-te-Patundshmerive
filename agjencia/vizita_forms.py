@@ -5,7 +5,39 @@ from django.utils import timezone
 from .models import Vizita, Klienti, Prona
 
 
+class KlientiSelect(forms.Select):
+
+    def create_option(
+        self, name, value, label, selected,
+        index, subindex=None, attrs=None
+    ):
+        option = super().create_option(
+            name, value, label, selected,
+            index, subindex=subindex, attrs=attrs
+        )
+
+        if hasattr(value, "instance"):
+            option["attrs"]["data-kontakti"] = (
+                value.instance.kontakti
+            )
+
+        return option
+
+
 class VizitaForm(forms.ModelForm):
+
+    kontakti = forms.CharField(
+        label="Kontakti i klientit",
+        required=False,
+        disabled=True,
+        widget=forms.TextInput(
+            attrs={
+                "class": "se-client-input",
+                "placeholder": "Zgjidh fillimisht klientin",
+            }
+        ),
+    )
+
     data_vizites = forms.DateTimeField(
         label="Data dhe ora e vizitës",
         input_formats=[
@@ -23,7 +55,13 @@ class VizitaForm(forms.ModelForm):
 
     class Meta:
         model = Vizita
-        fields = ["klienti", "prona", "data_vizites"]
+
+        fields = [
+            "klienti",
+            "kontakti",
+            "prona",
+            "data_vizites",
+        ]
 
         labels = {
             "klienti": "Zgjidh klientin",
@@ -31,13 +69,16 @@ class VizitaForm(forms.ModelForm):
         }
 
         widgets = {
-            "klienti": forms.Select(
+            "klienti": KlientiSelect(
                 attrs={"class": "se-client-input"}
             ),
             "prona": forms.Select(
                 attrs={"class": "se-client-input"}
             ),
         }
+
+    class Media:
+        js = ("agjencia/js/vizita_kontakti.js",)
 
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
