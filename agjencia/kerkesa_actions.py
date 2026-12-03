@@ -9,6 +9,8 @@ from django.views.decorators.http import require_http_methods
 from .kerkesa_forms import KerkesaForm
 from .models import Kerkesa, Prona
 
+from .klienti_actions import klientet_e_perdoruesit
+
 
 def eshte_administrator(perdoruesi):
     return (
@@ -89,8 +91,10 @@ def shto_kerkese_page(request):
 
     if request.method == "POST":
         form = KerkesaForm(request.POST)
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
     else:
         form = KerkesaForm()
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
 
     form = pergatit_formen(
         form,
@@ -130,10 +134,12 @@ def ndrysho_kerkese_page(request, kerkesa_id):
             request.POST,
             instance=kerkesa
         )
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
     else:
         form = KerkesaForm(
             instance=kerkesa
         )
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
 
     form = pergatit_formen(
         form,

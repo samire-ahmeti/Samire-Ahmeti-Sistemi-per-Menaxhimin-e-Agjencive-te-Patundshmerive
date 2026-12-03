@@ -6,11 +6,13 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.db.models import Q
+from django.db.models.deletion import ProtectedError
 from django.shortcuts import render, redirect, get_object_or_404
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.decorators.http import require_POST
 
 from rest_framework import viewsets
+from rest_framework.exceptions import APIException
 from rest_framework.permissions import IsAuthenticated, DjangoModelPermissions
 
 from .models import Prona, FotoProne, Klienti, Kerkesa, Vizita
@@ -33,6 +35,19 @@ def pronat_e_perdoruesit(perdoruesi):
     raise PermissionDenied
 
 
+def klientet_e_perdoruesit(perdoruesi):
+    if perdoruesi.is_superuser or perdoruesi.roli == "administrator":
+        return Klienti.objects.all()
+
+    if perdoruesi.roli == "agjent":
+        return Klienti.objects.filter(
+            Q(kerkesat__prona__agjent=perdoruesi)
+            | Q(vizitat__prona__agjent=perdoruesi)
+        ).distinct()
+
+    raise PermissionDenied
+
+
 class LejetEModeleve(DjangoModelPermissions):
     perms_map = {
         **DjangoModelPermissions.perms_map,
@@ -42,13 +57,38 @@ class LejetEModeleve(DjangoModelPermissions):
     }
 
 
-class PronaViewSet(viewsets.ModelViewSet):
+class KonfliktFshirjeje(APIException):
+    status_code = 409
+    default_detail = (
+        "Ky objekt nuk mund të fshihet sepse "
+        "ka të dhëna të lidhura me të."
+    )
+    default_code = "protected_object"
+
+
+class MbrojtjaEFshirjes:
+
+    def perform_destroy(self, instance):
+        try:
+            with transaction.atomic():
+                super().perform_destroy(instance)
+
+        except ProtectedError:
+            raise KonfliktFshirjeje()
+
+
+class PronaViewSet(
+    MbrojtjaEFshirjes,
+    viewsets.ModelViewSet
+):
     queryset = Prona.objects.all()
     serializer_class = PronaSerializer
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return pronat_e_perdoruesit(self.request.user)
+        return pronat_e_perdoruesit(
+            self.request.user
+        )
 
     def perform_create(self, serializer):
         perdoruesi = self.request.user
@@ -77,22 +117,55 @@ class PronaViewSet(viewsets.ModelViewSet):
             raise PermissionDenied
 
 
-class KlientiViewSet(viewsets.ModelViewSet):
+class KlientiViewSet(
+    MbrojtjaEFshirjes,
+    viewsets.ModelViewSet
+):
     queryset = Klienti.objects.all()
     serializer_class = KlientiSerializer
     permission_classes = [LejetEModeleve]
 
+    def get_queryset(self):
+        return klientet_e_perdoruesit(
+            self.request.user
+        )
 
-class KerkesaViewSet(viewsets.ModelViewSet):
+
+    def check_permissions(self, request):
+        super().check_permissions(request)
+
+        if request.method not in ("GET", "HEAD", "OPTIONS"):
+            perdoruesi = request.user
+
+            if not (
+                perdoruesi.is_superuser
+                or perdoruesi.roli == "administrator"
+            ):
+                raise PermissionDenied
+
+
+
+class PronaLidhurViewSet(viewsets.ModelViewSet):
+    permission_classes = [LejetEModeleve]
+
+    def get_queryset(self):
+        pronat = pronat_e_perdoruesit(
+            self.request.user
+        )
+
+        return super().get_queryset().filter(
+            prona__in=pronat
+        )
+
+
+class KerkesaViewSet(PronaLidhurViewSet):
     queryset = Kerkesa.objects.all()
     serializer_class = KerkesaSerializer
-    permission_classes = [LejetEModeleve]
 
 
-class VizitaViewSet(viewsets.ModelViewSet):
+class VizitaViewSet(PronaLidhurViewSet):
     queryset = Vizita.objects.all()
     serializer_class = VizitaSerializer
-    permission_classes = [LejetEModeleve]
 
 
 def pronat_page(request):
@@ -105,20 +178,28 @@ def pronat_page(request):
     gabim_cmimi = ""
 
     if qyteti:
-        pronat = pronat.filter(qyteti__icontains=qyteti)
+        pronat = pronat.filter(
+            qyteti__icontains=qyteti
+        )
 
     if lloji:
-        pronat = pronat.filter(lloji__iexact=lloji)
+        pronat = pronat.filter(
+            lloji__iexact=lloji
+        )
 
     minimumi = None
     maksimumi = None
 
     try:
         if cmimi_min:
-            minimumi = Decimal(cmimi_min.replace(",", "."))
+            minimumi = Decimal(
+                cmimi_min.replace(",", ".")
+            )
 
         if cmimi_max:
-            maksimumi = Decimal(cmimi_max.replace(",", "."))
+            maksimumi = Decimal(
+                cmimi_max.replace(",", ".")
+            )
 
         kufiri = Decimal("9999999999.99")
 
@@ -143,10 +224,14 @@ def pronat_page(request):
 
         else:
             if minimumi is not None:
-                pronat = pronat.filter(cmimi__gte=minimumi)
+                pronat = pronat.filter(
+                    cmimi__gte=minimumi
+                )
 
             if maksimumi is not None:
-                pronat = pronat.filter(cmimi__lte=maksimumi)
+                pronat = pronat.filter(
+                    cmimi__lte=maksimumi
+                )
 
     except (InvalidOperation, ValueError):
         gabim_cmimi = (
@@ -248,7 +333,9 @@ def hyrja_page(request):
     if request.user.is_authenticated:
         if (
             request.user.is_superuser
-            or request.user.roli in ["administrator", "agjent"]
+            or request.user.roli in [
+                "administrator", "agjent"
+            ]
         ):
             return redirect("paneli")
 
@@ -261,8 +348,13 @@ def hyrja_page(request):
     }
 
     if request.method == "POST":
-        username = request.POST.get("username", "").strip()
-        password = request.POST.get("password", "")
+        username = request.POST.get(
+            "username", ""
+        ).strip()
+
+        password = request.POST.get(
+            "password", ""
+        )
 
         perdoruesi = authenticate(
             request,
@@ -273,7 +365,9 @@ def hyrja_page(request):
         if perdoruesi is not None:
             lejohet_hyrja = (
                 perdoruesi.is_superuser
-                or perdoruesi.roli in ["administrator", "agjent"]
+                or perdoruesi.roli in [
+                    "administrator", "agjent"
+                ]
             )
 
             if lejohet_hyrja:
@@ -308,6 +402,7 @@ def hyrja_page(request):
 @require_POST
 def dalja_page(request):
     logout(request)
+
     return redirect("hyrja")
 
 
@@ -327,6 +422,7 @@ def shto_prone_page(request):
 
     if administratori:
         formulari = PronaAdministratoriForm
+
     else:
         formulari = PronaForm
 
@@ -374,6 +470,6 @@ def shto_prone_page(request):
         "agjencia/shto_prone.html",
         {
             "form": form,
-            "administratori": administratori,
+            "administratorai": administratori,
         }
     )

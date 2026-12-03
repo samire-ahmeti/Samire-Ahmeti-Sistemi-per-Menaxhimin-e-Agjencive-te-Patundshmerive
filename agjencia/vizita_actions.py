@@ -9,6 +9,8 @@ from django.views.decorators.http import require_http_methods
 from .models import Prona, Vizita
 from .vizita_forms import VizitaForm
 
+from .klienti_actions import klientet_e_perdoruesit
+
 
 def eshte_administrator(perdoruesi):
     return (
@@ -92,8 +94,10 @@ def shto_vizite_page(request):
 
     if request.method == "POST":
         form = VizitaForm(request.POST)
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
     else:
         form = VizitaForm()
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
 
     form = pergatit_formen(
         form,
@@ -133,10 +137,12 @@ def ndrysho_vizite_page(request, vizita_id):
             request.POST,
             instance=vizita
         )
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
     else:
         form = VizitaForm(
             instance=vizita
         )
+        form.fields["klienti"].queryset = klientet_e_perdoruesit(request.user).order_by("emri", "id")
 
     form = pergatit_formen(
         form,
