@@ -195,3 +195,15 @@ if settings.DEBUG:
         settings.MEDIA_URL,
         document_root=settings.MEDIA_ROOT,
     )
+
+
+if not settings.DEBUG:
+    from agjencia.media_views import fotografia_prones
+
+    urlpatterns += [
+        path(
+            "media/<path:path>",
+            fotografia_prones,
+            name="fotografia_prones"
+        ),
+    ]
