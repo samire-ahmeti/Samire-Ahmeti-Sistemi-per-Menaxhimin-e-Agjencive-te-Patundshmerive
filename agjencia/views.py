@@ -178,8 +178,30 @@ def pronat_page(request):
     gabim_cmimi = ""
 
     if qyteti:
+        from unicodedata import normalize, combining
+
+        def normalizo_qytetin(vlera):
+            return "".join(
+                shkronja
+                for shkronja in normalize(
+                    "NFD", " ".join(vlera.split()).casefold()
+                )
+                if not combining(shkronja)
+            )
+
+        kerkimi = normalizo_qytetin(qyteti)
+
+        qytetet = pronat.order_by().values_list(
+            "qyteti", flat=True
+        ).distinct()
+
+        qytetet_e_gjetura = [
+            emri for emri in qytetet
+            if kerkimi in normalizo_qytetin(emri)
+        ]
+
         pronat = pronat.filter(
-            qyteti__icontains=qyteti
+            qyteti__in=qytetet_e_gjetura
         )
 
     if lloji:
