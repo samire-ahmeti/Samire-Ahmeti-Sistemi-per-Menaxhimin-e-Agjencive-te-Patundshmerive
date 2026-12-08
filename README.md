@@ -1,252 +1,428 @@
-# Smart Estate – Sistemi për Menaxhimin e Agjencive të Patundshmërive
 
-**Studentja:** Samire Ahmeti
-**Universiteti:** Universiteti “Ukshin Hoti” – Prizren
-**Lënda:** Projekt – Praktikë Profesionale
-**Viti akademik:** 2026/2027
+# Smart Estate
+
+### Sistemi për Menaxhimin e Agjencive të Patundshmërive
+
+**Versioni beta – Raporti Teknik 4**
+
+[![Aplikacioni online](https://img.shields.io/badge/Aplikacioni-Smart%20Estate-20435d)](https://smart-estate.up.railway.app/)
+![Python](https://img.shields.io/badge/Python-3.14-3776AB)
+![Django](https://img.shields.io/badge/Django-Web%20Framework-092E20)
+![PostgreSQL](https://img.shields.io/badge/Database-PostgreSQL-4169E1)
+
+| Të dhënat akademike | Përshkrimi |
+| --- | --- |
+| Studentja | Samire Ahmeti |
+| Universiteti | Universiteti “Ukshin Hoti” – Prizren |
+| Programi | Dizajn Softuer Profesional |
+| Lënda | Projekt – Praktikë Profesionale |
+| Profesori | Prof. Ass. Dr. Endrit Fetahi |
+| Semestri | V |
+| Viti akademik | 2026/2027 |
+
+**Demo online:** [smart-estate.up.railway.app](https://smart-estate.up.railway.app/)
+
+---
 
 ## 1. Përshkrimi i projektit
 
-Smart Estate është një aplikacion web për menaxhimin e agjencive të patundshmërive.
+Smart Estate është një aplikacion web që organizon punën e një agjencie të patundshmërive në një sistem të vetëm. Ai mundëson prezantimin publik të pronave dhe menaxhimin e pronave, klientëve, kërkesave, vizitave dhe përdoruesve përmes një paneli të integruar.
 
-Qëllimi i këtij projekti është të lehtësojë regjistrimin, prezantimin dhe menaxhimin e pronave, klientëve, kërkesave dhe vizitave në një sistem të vetëm.
+Qëllimi është të zvogëlohet puna manuale, të lehtësohet kërkimi i pronave dhe të organizohet komunikimi ndërmjet klientëve dhe agjencisë.
 
-Aplikacioni ofron një faqe publike ku vizitorët mund të shfletojnë prona, si dhe një panel menaxhimi për administratorët dhe agjentët.
+Projekti është zhvilluar gradualisht gjatë semestrit, nga analiza dhe projektimi deri te implementimi, testimi dhe publikimi online.
 
-Projekti po zhvillohet gradualisht, sipas kërkesave të lëndës Projekt – Praktikë Profesionale.
+## 2. Funksionalitetet dhe rolet
 
-## 2. Teknologjitë e përdorura
-
-- **Python dhe Django** – zhvillimi i backend-it dhe logjikës së aplikacionit.
-- **Django REST Framework** – krijimi i REST API-së.
-- **PostgreSQL** – ruajtja dhe organizimi i të dhënave.
-- **HTML, CSS dhe JavaScript** – ndërtimi i ndërfaqes së përdoruesit.
-- **Git dhe GitHub** – ruajtja dhe ndjekja e progresit.
-- **Visual Studio Code** – mjedisi i zhvillimit.
-
-## 3. Funksionalitetet e realizuara
+| Funksionaliteti | Vizitori | Agjenti | Administratori |
+| --- | :---: | :---: | :---: |
+| Shfletimi dhe filtrimi i pronave | ✓ | ✓ | ✓ |
+| Shikimi i detajeve dhe galerive | ✓ | ✓ | ✓ |
+| Interesimi për pronë dhe kontakti | ✓ | ✓ | ✓ |
+| Paneli me statistika | — | ✓ | ✓ |
+| Menaxhimi i pronave | — | Pronat e veta | Të gjitha |
+| Shikimi i klientëve | — | Klientët përkatës | Të gjithë |
+| Krijimi, ndryshimi dhe fshirja e klientëve | — | — | ✓ |
+| Menaxhimi i kërkesave dhe vizitave | — | Për pronat e veta | Të gjitha |
+| Menaxhimi dhe miratimi i përdoruesve | — | — | ✓ |
+| Leximi i mesazheve të kontaktit | — | — | ✓ |
 
 ### Faqet publike
 
-- Kryefaqja e Smart Estate.
-- Lista e pronave me fotografi dhe informacione.
-- Kërkimi dhe filtrimi i pronave sipas qytetit dhe llojit.
-- Shfaqja e detajeve dhe fotografive të një prone.
+- Kryefaqja.
+- Lista e pronave.
+- Filtrimi sipas qytetit, llojit dhe intervalit të çmimit.
+- Detajet e pronave dhe galeria e fotografive.
+- Shfaqja e statusit të pronave.
+- Formulari “Jam i interesuar”.
 - Faqja Rreth nesh.
 - Faqja Shërbimet.
-- Faqja Kontakt me formular funksional.
+- Formulari Kontakt.
+- Regjistrimi dhe hyrja në sistem.
 
-Mesazhet e dërguara nga formulari i kontaktit ruhen në PostgreSQL dhe mund të shihen nga administratori në Django Admin.
+### Paneli i administratorit
 
-### Paneli i menaxhimit
+- Statistikat dhe përmbledhja e të dhënave.
+- Menaxhimi i të gjitha pronave.
+- Shtimi, ndryshimi dhe fshirja e pronave.
+- Menaxhimi i fotografive dhe galerive.
+- Menaxhimi i klientëve.
+- Menaxhimi i kërkesave dhe interesimeve.
+- Planifikimi dhe menaxhimi i vizitave.
+- Menaxhimi dhe miratimi i agjentëve.
+- Krijimi i administratorëve.
+- Leximi i mesazheve nga formulari Kontakt.
+- Shënimi i mesazheve si të lexuara.
 
-- Hyrja dhe dalja nga sistemi.
-- Role të përdoruesve: administrator dhe agjent.
-- Panel me statistika për pronat, klientët dhe vizitat.
-- Regjistrimi i pronave të reja.
-- Ndryshimi dhe fshirja e pronave.
-- Menaxhimi i klientëve: shtim, listim, kërkim, ndryshim dhe fshirje.
-- Validimi i formularëve.
-- Kontrolli i qasjes sipas rolit të përdoruesit.
+### Paneli i agjentit
 
-### Backend dhe API
+- Shfaqja e statistikave personale.
+- Menaxhimi i pronave të veta.
+- Shikimi i klientëve që lidhen me punën e tij.
+- Menaxhimi i kërkesave për pronat e veta.
+- Planifikimi dhe menaxhimi i vizitave.
 
-- Modelet dhe relacionet në PostgreSQL.
-- REST API për pronat, klientët, kërkesat dhe vizitat.
-- Operacione CRUD për modulet kryesore përmes API-së.
-- Autentikim dhe kontroll bazik i lejeve.
-- Validime të të dhënave përpara ruajtjes.
+Agjentët nuk kanë qasje në menaxhimin e përdoruesve, mesazhet e kontaktit apo të dhënat e rezervuara për administratorin.
 
-## 4. Struktura e projektit
+## 3. Teknologjitë dhe arkitektura
 
-Projekti është organizuar në këtë mënyrë:
+| Teknologjia | Përdorimi |
+| --- | --- |
+| Python 3.14 | Gjuha programuese |
+| Django | Backend dhe logjika e sistemit |
+| Django REST Framework | REST API |
+| PostgreSQL | Databaza relacionale |
+| psycopg | Lidhja me PostgreSQL |
+| HTML | Struktura e ndërfaqes |
+| CSS | Dizajni dhe përshtatja responsive |
+| JavaScript | Interaktiviteti i ndërfaqes |
+| Django Templates | Integrimi i frontend-it me backend-in |
+| Pillow | Përpunimi dhe validimi i fotografive |
+| python-dotenv | Konfigurimi i variablave të mjedisit |
+| Gunicorn | Ekzekutimi i aplikacionit online |
+| WhiteNoise | Shërbimi i skedarëve statikë |
+| Railway | Deployment dhe hostimi |
+| Git dhe GitHub | Menaxhimi i versioneve |
+| Visual Studio Code | Mjedisi i zhvillimit |
 
-- `config/` – konfigurimi kryesor i Django-s dhe URL-të.
-- `agjencia/models.py` – modelet e databazës.
-- `agjencia/views.py` – funksionet kryesore dhe API-ja.
-- `agjencia/forms.py` – formulari për pronat.
-- `agjencia/klienti_actions.py` – funksionet e menaxhimit të klientëve.
-- `agjencia/prona_actions.py` – ndryshimi dhe fshirja e pronave.
-- `agjencia/contact_views.py` – përpunimi i mesazheve të kontaktit.
-- `agjencia/templates/agjencia/` – faqet HTML.
-- `agjencia/static/agjencia/` – CSS, JavaScript dhe fotografitë e dizajnit.
-- `agjencia/migrations/` – migrimet e databazës.
-- `docs/` – dokumentacioni teknik.
-- `manage.py` – komandat e Django-s.
-- `requirements.txt` – bibliotekat e nevojshme.
+### Arkitektura e sistemit
 
-Frontend-i është ndërtuar me Django Templates dhe është i integruar drejtpërdrejt me backend-in.
+```mermaid
+flowchart LR
+    A[Shfletuesi] --> B[Gunicorn / Django]
+    B --> C[Views dhe Django Templates]
+    B --> D[Django REST Framework]
+    C --> E[Django ORM]
+    D --> E
+    E --> F[(PostgreSQL)]
+    B --> G[Ruajtja e fotografive]
+```
 
-## 5. Databaza
+Django përpunon kërkesat HTTP, kontrollon të drejtat e përdoruesve, validon të dhënat dhe komunikon me PostgreSQL përmes ORM-it.
 
-Projekti përdor PostgreSQL me databazën `smart_estate`.
+Frontend-i është i integruar me backend-in përmes Django Templates, ndërsa REST API mundëson qasje të autorizuar në modulet kryesore.
 
-Modelet kryesore janë:
+### Struktura e projektit
 
-1. Perdorues
-2. Prona
-3. FotoProne
-4. Klienti
-5. Kerkesa
-6. Vizita
-7. MesazhKontakti
+```text
+Smart Estate/
+├── agjencia/
+│   ├── migrations/
+│   ├── static/agjencia/
+│   ├── templates/agjencia/
+│   ├── models.py
+│   ├── forms.py
+│   ├── views.py
+│   ├── serializers.py
+│   ├── urls.py
+│   ├── *_actions.py
+│   ├── *_views.py
+│   ├── tests.py
+│   └── test_*.py
+├── config/
+├── docs/
+├── manage.py
+├── requirements.txt
+├── start.sh
+├── .python-version
+├── .gitignore
+└── README.md
+```
 
-Relacionet realizohen përmes `ForeignKey`. Për shembull, një pronë lidhet me agjentin që e menaxhon, ndërsa kërkesat dhe vizitat lidhin klientët me pronat.
+## 4. Databaza
 
-## 6. Instalimi dhe ekzekutimi
+Sistemi përdor databazën relacionale PostgreSQL. Databaza lokale quhet `smart_estate`.
 
-Për ta ekzekutuar projektin në kompjuter, nevojiten Python dhe PostgreSQL.
+### Modelet e databazës
 
-### Hapi 1 – Shkarkimi i projektit
+| Modeli | Përshkrimi |
+| --- | --- |
+| Perdorues | Llogaritë, autentikimi dhe rolet |
+| Prona | Informacionet, çmimi, sipërfaqja, statusi dhe agjenti përgjegjës |
+| FotoProne | Fotografitë shtesë të pronave |
+| Klienti | Informacionet dhe kontaktet e klientëve |
+| Kerkesa | Kërkesat dhe interesimet për prona |
+| Vizita | Planifikimi i vizitave |
+| MesazhKontakti | Mesazhet e kontaktit dhe statusi i leximit |
+
+### Relacionet kryesore
+
+- Një agjent mund të menaxhojë shumë prona.
+- Një pronë mund të ketë shumë fotografi.
+- Një pronë mund të ketë shumë kërkesa.
+- Një pronë mund të ketë shumë vizita.
+- Një klient mund të ketë shumë kërkesa dhe vizita.
+
+Relacionet ndërmjet modeleve realizohen përmes `ForeignKey`, ndërsa ndryshimet në strukturën e databazës menaxhohen përmes migrimeve të Django-s.
+
+## 5. Instalimi dhe ekzekutimi lokal
+
+### Parakushtet
+
+- Python 3.14.
+- PostgreSQL.
+- Git.
+- Visual Studio Code ose një editor tjetër kodi.
+
+Komandat e mëposhtme janë për Windows PowerShell.
+
+### 5.1 Shkarkimi i projektit
 
 ```powershell
 git clone https://github.com/samire-ahmeti/Samire-Ahmeti-Sistemi-per-Menaxhimin-e-Agjencive-te-Patundshmerive.git
+
+cd Samire-Ahmeti-Sistemi-per-Menaxhimin-e-Agjencive-te-Patundshmerive
 ```
 
-Hapni dosjen e projektit në Visual Studio Code.
-
-### Hapi 2 – Krijimi i mjedisit virtual
+### 5.2 Krijimi i mjedisit virtual
 
 ```powershell
-python -m venv .venv
-```
-
-Aktivizimi në PowerShell:
-
-```powershell
+py -3.14 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 ```
 
-### Hapi 3 – Instalimi i bibliotekave
+### 5.3 Instalimi i bibliotekave
 
 ```powershell
+python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
 ```
 
-### Hapi 4 – Konfigurimi i PostgreSQL
+Versionet e bibliotekave të nevojshme janë të përcaktuara në skedarin `requirements.txt`.
 
-Krijoni një databazë me emrin `smart_estate`.
+### 5.4 Konfigurimi i PostgreSQL
 
-Në dosjen kryesore të projektit krijoni skedarin `.env` me konfigurimin:
+Krijoni databazën `smart_estate` në pgAdmin ose përmes komandës SQL:
 
-```env
-DB_NAME=smart_estate
-DB_USER=postgres
-DB_PASSWORD=vendos_fjalekalimin_tend
-DB_HOST=localhost
-DB_PORT=5432
-SECRET_KEY=vendos_nje_celes_sekret_te_sigurt
+```sql
+CREATE DATABASE smart_estate;
 ```
 
-Vlerat duhet të përshtaten me konfigurimin lokal. Skedari `.env` nuk duhet të ngarkohet në GitHub.
+Krijoni skedarin `.env` në dosjen kryesore të projektit, pranë `manage.py`.
 
-### Hapi 5 – Migrimet e databazës
+```dotenv
+SECRET_KEY=vendos_celesin_sekret
+DEBUG=True
+ALLOWED_HOSTS=localhost,127.0.0.1
+DB_NAME=smart_estate
+DB_USER=postgres
+DB_PASSWORD=vendos_fjalekalimin_lokal
+DB_HOST=localhost
+DB_PORT=5432
+```
+
+Për gjenerimin e një çelësi sekret të ri:
+
+```powershell
+python -c "from django.core.management.utils import get_random_secret_key; print(get_random_secret_key())"
+```
+
+Vendosni çelësin e gjeneruar në `SECRET_KEY`, mundësisht brenda thonjëzave, dhe përshtatni kredencialet sipas konfigurimit lokal të PostgreSQL.
+
+Skedari `.env` përmban të dhëna të ndjeshme dhe nuk publikohet në GitHub.
+
+### 5.5 Migrimet e databazës
 
 ```powershell
 python manage.py migrate
 ```
 
-### Hapi 6 – Krijimi i administratorit
+### 5.6 Krijimi i administratorit
 
 ```powershell
 python manage.py createsuperuser
 ```
 
-### Hapi 7 – Nisja e serverit
+Vendosni emrin e përdoruesit, email-in dhe fjalëkalimin.
+
+Instalimi i ri fillon me një databazë pa të dhënat demonstrative të versionit online. Të dhënat mund të krijohen përmes panelit të menaxhimit.
+
+### 5.7 Ekzekutimi i aplikacionit
 
 ```powershell
+python manage.py check
 python manage.py runserver
 ```
 
-Aplikacioni hapet në:
-
-`http://127.0.0.1:8000/`
-
-## 7. Faqet kryesore të aplikacionit
+Adresat lokale:
 
 | Faqja | Adresa |
-|---|---|
-| Kryefaqja | `/` |
-| Pronat | `/pronat/` |
-| Rreth nesh | `/rreth-nesh/` |
-| Shërbimet | `/sherbimet/` |
-| Kontakt | `/kontakt/` |
-| Hyrja | `/hyrja/` |
-| Paneli | `/paneli/` |
-| Klientët | `/klientet/` |
-| Shto pronë | `/shto-prone/` |
-| Shto klient | `/shto-klient/` |
-| Django Admin | `/admin/` |
-| REST API | `/api/` |
+| --- | --- |
+| Aplikacioni | http://127.0.0.1:8000/ |
+| Hyrja | http://127.0.0.1:8000/hyrja/ |
+| Paneli | http://127.0.0.1:8000/paneli/ |
+| Django Admin | http://127.0.0.1:8000/admin/ |
+| REST API | http://127.0.0.1:8000/api/ |
 
-Faqet e menaxhimit kërkojnë autentikim dhe lejet përkatëse.
+## 6. REST API
 
-## 8. Endpoint-et kryesore të API-së
+Për zhvillimin e API-së është përdorur Django REST Framework.
 
 | Endpoint | Përshkrimi |
-|---|---|
+| --- | --- |
 | `/api/pronat/` | Menaxhimi i pronave |
 | `/api/klientet/` | Menaxhimi i klientëve |
 | `/api/kerkesat/` | Menaxhimi i kërkesave |
 | `/api/vizitat/` | Menaxhimi i vizitave |
 
-API-ja është krijuar me Django REST Framework. Qasja në endpoint-e dhe veprimet e lejuara varen nga autentikimi dhe lejet e përdoruesit.
+API-ja mbështet operacionet CRUD sipas autorizimit të përdoruesit.
 
-## 9. Shembull i integrimit frontend-backend
+- GET – Leximi i të dhënave.
+- POST – Krijimi i të dhënave.
+- PUT – Përditësimi i plotë.
+- PATCH – Përditësimi i pjesshëm.
+- DELETE – Fshirja e të dhënave.
 
-Një nga funksionalitetet kryesore është regjistrimi i një prone.
+Autentikimi, autorizimi dhe validimi i të dhënave realizohen në backend.
 
-Rrjedha e funksionimit:
+Agjentët nuk mund të ndryshojnë pronat e agjentëve të tjerë ose të kryejnë veprime të rezervuara për administratorin.
 
-1. Përdoruesi hyn në panel.
-2. Klikon butonin Shto pronë.
-3. Plotëson formularin me të dhënat e pronës.
-4. Django kontrollon vlefshmërinë e të dhënave.
-5. Prona ruhet në PostgreSQL.
-6. Përdoruesi ridrejtohet te detajet e pronës.
-7. Prona e regjistruar shfaqet edhe në listën e pronave.
+## 7. Testimi dhe siguria
 
-Ky funksionalitet demonstron lidhjen e ndërfaqes me backend-in dhe databazën.
+### Testimi automatik
 
-## 10. Testimi i funksionaliteteve
+Gjatë zhvillimit janë implementuar 88 teste automatike që mbulojnë funksionalitetet kryesore, integrimin, validimin dhe sigurinë e sistemit.
 
-Gjatë zhvillimit janë kryer kontrolle praktike për:
+Për ekzekutimin e testeve:
 
-- Hyrjen dhe daljen nga sistemi.
-- Regjistrimin dhe ndryshimin e pronave.
-- Fshirjen e pronave testuese.
-- Regjistrimin, ndryshimin dhe fshirjen e klientëve.
-- Dërgimin dhe ruajtjen e mesazheve të kontaktit.
-- Validimin e të dhënave në formularë.
-- Shfaqjen e të dhënave të ruajtura në panel.
+```powershell
+python manage.py check
+python manage.py test agjencia
+```
 
-Testimi më i plotë, kontrollet shtesë të sigurisë dhe përgatitja për deployment do të vazhdojnë në fazat e ardhshme.
+Përdoruesi i PostgreSQL duhet të ketë leje për krijimin e databazës së testimit.
 
-## 11. Gjendja aktuale e projektit
+Testet përfshijnë:
 
-**Raporti Teknik 1:** Analiza, kërkesat dhe dizajni fillestar.
+- Autentikimin e përdoruesve.
+- Regjistrimin dhe miratimin e agjentëve.
+- Kontrollin e roleve dhe autorizimeve.
+- Operacionet CRUD.
+- Filtrimin e pronave.
+- Validimin e çmimeve dhe sipërfaqeve.
+- Validimin e fotografive.
+- Menaxhimin e galerive.
+- Parandalimin e kërkesave të dyfishta.
+- Validimin e vizitave.
+- Privatësinë e të dhënave.
+- Menaxhimin e mesazheve të kontaktit.
+- Parandalimin e qasjes së paautorizuar.
 
-**Raporti Teknik 2:** Implementimi i databazës, backend-it dhe API-së.
+### Testimi manual
 
-**Raporti Teknik 3:** Frontend-i dhe integrimi funksional. Janë realizuar faqet publike, paneli i menaxhimit, moduli i pronave, moduli i klientëve dhe kontakti funksional.
+Funksionalitetet kryesore janë testuar edhe në versionin online të aplikacionit, duke përfshirë hyrjen, filtrimin, shtimin dhe ndryshimin e pronave, ngarkimin e fotografive, klientët, kërkesat dhe vizitat.
 
-Puna që vazhdon në këtë fazë:
+Rezultatet dhe korrigjimet dokumentohen në Raportin Teknik 4.
 
-- Ndërfaqja për menaxhimin e kërkesave.
-- Ndërfaqja për menaxhimin e vizitave.
-- Kontrollet përfundimtare të integrimit.
-- Dokumentimi dhe demonstrimi i funksionaliteteve.
+### Siguria e sistemit
 
-**Raporti Teknik 4:** Testimi më i plotë, siguria dhe përgatitja e versionit beta.
+Masat e implementuara të sigurisë përfshijnë:
 
-Projekti aktualisht ekzekutohet në mjedis lokal.
+- Ruajtjen e fjalëkalimeve me hashing.
+- Autentikimin dhe autorizimin në backend.
+- Kufizimin e qasjes sipas rolit.
+- Mbrojtjen CSRF.
+- Validimin e të dhënave në formularë dhe API.
+- Validimin e llojit dhe madhësisë së fotografive.
+- Kufizimin e qasjes në të dhënat e agjentëve.
+- Mbrojtjen e mesazheve të kontaktit.
+- Ruajtjen e kredencialeve jashtë repository-t publik.
+- Përdorimin e HTTPS në versionin online.
+- Konfigurimin e cookie-ve të sigurta.
+- Çaktivizimin e DEBUG në versionin online.
 
-## 12. Repository dhe dokumentimi
+## 8. Deployment në Railway
 
-Kodi burimor dhe historia e zhvillimit gjenden në GitHub:
+Aplikacioni është publikuar online përmes platformës Railway.
 
-[Smart Estate – GitHub Repository](https://github.com/samire-ahmeti/Samire-Ahmeti-Sistemi-per-Menaxhimin-e-Agjencive-te-Patundshmerive)
+**Linku i aplikacionit:**
 
-Dokumentacioni teknik i projektit ruhet në dosjen `docs/`.
+https://smart-estate.up.railway.app/
 
-Projekti është duke u zhvilluar për lëndën **Projekt – Praktikë Profesionale**, viti akademik **2026/2027**.
+### Konfigurimi i deployment-it
+
+- Railway – Hostimi i aplikacionit.
+- PostgreSQL – Shërbimi i databazës.
+- Gunicorn – Ekzekutimi i aplikacionit Django.
+- WhiteNoise – Shërbimi i skedarëve statikë.
+- Railway Volume – Ruajtja e fotografive.
+- GitHub – Publikimi i përditësimeve të projektit.
+
+Fotografitë ruhen në një Volume të montuar në `/data/media`, që të mbeten të disponueshme pas publikimit të versioneve të reja.
+
+Konfigurimi online realizohet përmes variablave të mjedisit, duke përfshirë:
+
+- `SECRET_KEY`
+- `DEBUG=False`
+- `ALLOWED_HOSTS`
+- `CSRF_TRUSTED_ORIGINS`
+- `DB_NAME`
+- `DB_USER`
+- `DB_PASSWORD`
+- `DB_HOST`
+- `DB_PORT`
+- `TRUST_HTTPS_PROXY`
+- `MEDIA_ROOT`
+
+### Nisja e aplikacionit
+
+```sh
+sh start.sh
+```
+
+Skripti `start.sh` aplikon migrimet, mbledh skedarët statikë dhe nis serverin Gunicorn.
+
+Versioni online përmban të dhëna demonstrative për prezantimin e funksionaliteteve të sistemit.
+
+Kredencialet e llogarive nuk publikohen në repository. Qasja për demonstrimin e panelit sigurohet veçmas nga studentja.
+
+## 9. Dokumentacioni dhe gjendja e projektit
+
+Dokumentacioni teknik dhe figurat e projektit gjenden në dosjen [docs](docs/).
+
+| Raporti | Përmbajtja |
+| --- | --- |
+| Raporti Teknik 1 | Analiza, kërkesat dhe dizajni teknik |
+| Raporti Teknik 2 | Databaza, backend-i dhe REST API |
+| Raporti Teknik 3 | Frontend-i dhe integrimi funksional |
+| Raporti Teknik 4 | Testimi, siguria, deployment dhe versioni beta |
+
+Smart Estate është zhvilluar në faza të njëpasnjëshme, duke dokumentuar progresin dhe ndryshimet përmes commit-eve në GitHub.
+
+Aktualisht projekti është në fazën beta, me funksionalitetet kryesore të implementuara dhe të publikuara online.
+
+Mesazhet e kontaktit dhe interesimet ruhen në sistem. Dërgimi automatik i email-eve nuk është pjesë e versionit aktual.
+
+Disponueshmëria online varet nga shërbimi i hostimit. Përpara dorëzimit final mbetet verifikimi i stabilitetit dhe realizimi i përmirësimeve sipas rekomandimeve të profesorit.
+
+---
+
+**Smart Estate**
+
+Zhvilluar nga **Samire Ahmeti**
+
+Universiteti “Ukshin Hoti” – Prizren
+
+Dizajn Softuer Profesional
+
+Projekt – Praktikë Profesionale | 2026/2027
