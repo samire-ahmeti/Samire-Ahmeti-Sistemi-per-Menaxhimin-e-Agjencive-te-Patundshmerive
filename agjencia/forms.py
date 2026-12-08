@@ -272,6 +272,15 @@ class PronaAdministratoriForm(PronaForm):
             ).order_by("username")
         )
 
+        self.fields["agjent"].label_from_instance = (
+            lambda p: (p.emri or "").strip()
+            or p.get_full_name().strip()
+            or p.username
+        )
+
         self.fields["agjent"].empty_label = (
             "Zgjidh përgjegjësin e pronës"
+        )
+        self.fields["agjent"].label_from_instance = (
+            lambda p: p.emri or p.get_full_name() or p.username
         )
