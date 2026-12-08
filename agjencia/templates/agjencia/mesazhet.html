@@ -1,0 +1,192 @@
+
+{% load static %}
+<!DOCTYPE html>
+<html lang="sq">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mesazhet | Smart Estate</title>
+    <link rel="stylesheet" href="{% static 'agjencia/css/dashboard.css' %}">
+</head>
+
+<body class="sd-body">
+
+<header class="sd-header">
+    <div class="sd-container">
+
+        <div class="sd-topbar">
+
+            <a href="{% url 'paneli' %}" class="sd-brand">
+
+                <svg class="sd-brand-icon" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                    <path d="M6 30L32 8L58 30"
+                          stroke="currentColor"
+                          stroke-width="5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                    <path d="M14 28V56H50V28"
+                          stroke="currentColor"
+                          stroke-width="5"
+                          stroke-linecap="round"
+                          stroke-linejoin="round"/>
+
+                    <path d="M27 56V39H38V56"
+                          stroke="currentColor"
+                          stroke-width="4"
+                          stroke-linejoin="round"/>
+
+                    <path d="M45 11V20"
+                          stroke="currentColor"
+                          stroke-width="4"
+                          stroke-linecap="round"/>
+                </svg>
+
+                <span>
+                    <span class="sd-brand-name">
+                        Smart <strong>Estate</strong>
+                    </span>
+
+                    <span class="sd-brand-subtitle">
+                        Agjenci për Menaxhimin e Patundshmërive
+                    </span>
+                </span>
+
+            </a>
+
+            <div class="sd-user">
+
+                <div class="sd-user-info">
+                    <strong>{{ user.first_name|default:user.username }}</strong>
+
+                    <span>
+                        {% if user.is_superuser or user.roli == "administrator" %}
+                            Administrator
+                        {% else %}
+                            Agjent
+                        {% endif %}
+                    </span>
+                </div>
+
+                <form method="POST" action="{% url 'dalja' %}">
+                    {% csrf_token %}
+
+                    <button type="submit" class="sd-logout">
+                        Shkyçu
+                    </button>
+                </form>
+
+            </div>
+
+        </div>
+
+        <div class="sd-hero">
+
+            <div>
+
+                <span class="sd-eyebrow">
+                    SMART ESTATE / HAPËSIRA E MENAXHIMIT
+                </span>
+
+                <h1 class="sd-title">Mesazhet e kontaktit</h1>
+
+                <p class="sd-description">Lexo mesazhet e dërguara nga vizitorët e Smart Estate.</p>
+
+            </div>
+
+            <nav class="sd-nav" aria-label="Navigimi i panelit">
+
+                <a
+                    href="{% url 'paneli' %}"
+                >
+                    Paneli
+                </a>
+
+                <a href="{% url 'pronat' %}">Pronat</a>
+                <a href="{% url 'klientet' %}">Klientët</a>
+                <a href="{% url 'kerkesat' %}">Kërkesat</a>
+                <a href="{% url 'vizitat' %}">Vizitat</a>
+
+                {% if user.is_superuser or user.roli == "administrator" %}
+                    <a href="{% url 'menaxho_perdoruesit' %}">
+                        Përdoruesit
+                    </a>
+                    <a href="{% url 'mesazhet' %}" class="current" aria-current="page">Mesazhet</a>
+                {% endif %}
+
+            </nav>
+
+        </div>
+
+    </div>
+</header>
+
+<main class="sd-container sd-main">
+    <section class="sd-table-section">
+        <div class="sd-section-head sd-table-heading">
+            <div>
+                <h2>Mesazhet e pranuara</h2>
+                <p>Mesazhet nga formulari publik Kontakt.</p>
+            </div>
+            <span class="sd-tag">{{ faqja.paginator.count }} mesazhe</span>
+        </div>
+        <div class="sd-table-scroll">
+            <table class="sd-table">
+                <thead>
+                    <tr>
+                        <th>Dërguesi</th>
+                        <th>Subjekti dhe mesazhi</th>
+                        <th>Data</th>
+                        <th>Statusi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                {% for mesazhi in faqja %}
+                    <tr>
+                        <td>
+                            <strong class="sd-cell-title">{{ mesazhi.emri }}</strong>
+                            <span class="sd-cell-subtitle">{{ mesazhi.email }}</span>
+                        </td>
+                        <td>
+                            <strong class="sd-cell-title">{{ mesazhi.subjekti }}</strong>
+                            <details style="max-width: 36rem; overflow-wrap: anywhere; white-space: normal;">
+                                <summary class="sd-text-link">Lexo mesazhin</summary>
+                                <p>{{ mesazhi.mesazhi|linebreaksbr }}</p>
+                            </details>
+                        </td>
+                        <td>{{ mesazhi.data_dergimit|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            {% if mesazhi.lexuar %}
+                                <span class="sd-cell-subtitle">I lexuar</span>
+                            {% else %}
+                                <strong class="sd-cell-title">I palexuar</strong>
+                                <form method="post" action="{% url 'mesazhet' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="mesazh_id" value="{{ mesazhi.pk }}">
+                                    <button type="submit" class="sd-text-link">Shëno si të lexuar</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4" class="sd-empty">Nuk ka ende mesazhe.</td></tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% if faqja.has_other_pages %}
+            <div class="sd-section-head">
+                {% if faqja.has_previous %}
+                    <a class="sd-text-link" href="?page={{ faqja.previous_page_number }}">Mbrapa</a>
+                {% endif %}
+                <span>Faqja {{ faqja.number }} / {{ faqja.paginator.num_pages }}</span>
+                {% if faqja.has_next %}
+                    <a class="sd-text-link" href="?page={{ faqja.next_page_number }}">Përpara</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+</main>
+</body>
+</html>

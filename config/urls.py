@@ -15,6 +15,7 @@ from agjencia.views import (
 )
 
 from agjencia.contact_views import kontakt_page
+from agjencia.mesazhet_views import mesazhet_page
 
 from agjencia.interesimi_views import dergo_interesimin
 
@@ -90,6 +91,7 @@ urlpatterns = [
     path("kontakt/", kontakt_page, name="kontakt"),
 
     path("paneli/", paneli_page, name="paneli"),
+    path("mesazhet/", mesazhet_page, name="mesazhet"),
     path("hyrja/", hyrja_page, name="hyrja"),
     path("dalja/", dalja_page, name="dalja"),
 
